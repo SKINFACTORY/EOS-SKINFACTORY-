@@ -187,6 +187,28 @@ def test_model_provider_selection_and_secret_redaction(
     assert secret not in caplog.text
 
 
+def test_planner_prompt_pins_the_expected_plan_format(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from eos_core.llm import plan_command
+
+    seen: list[list[dict[str, str]]] = []
+
+    async def fake_completion(
+        _settings: CoreSettings, messages: list[dict[str, str]]
+    ) -> dict[str, object]:
+        seen.append(messages)
+        return {"command": "create_file", "args": ["notes.txt"]}
+
+    monkeypatch.setattr("eos_core.llm._json_completion", fake_completion)
+    plan = asyncio.run(plan_command(_settings(), "create notes.txt"))
+
+    assert plan.args == ["notes.txt"]
+    system_prompt = seen[0][0]["content"]
+    assert '"args": ["' in system_prompt
+    assert "leading slash" in system_prompt
+
+
 def test_provider_errors_are_sanitized(
     monkeypatch: pytest.MonkeyPatch,
     caplog: pytest.LogCaptureFixture,

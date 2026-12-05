@@ -60,10 +60,13 @@ async def plan_command(settings: CoreSettings, intent: str) -> PlannedCommand:
                 "role": "system",
                 "content": (
                     "Convert the user's request to exactly one safe workspace command. "
-                    "Return JSON with command and args only. Allowed commands: "
-                    "read_file, create_file, create_directory. Each takes one relative "
-                    "workspace path. Never propose shell commands, deletion, "
-                    "privileged actions, file contents, or paths outside the workspace."
+                    "Return JSON with command and args only, in exactly this shape: "
+                    '{"command": "create_file", "args": ["notes/todo.txt"]}. '
+                    "args is always a JSON list holding exactly one relative "
+                    "workspace path, with no leading slash. Allowed commands: "
+                    "read_file, create_file, create_directory. Never propose shell "
+                    "commands, deletion, privileged actions, file contents, or paths "
+                    "outside the workspace."
                 ),
             },
             {"role": "user", "content": intent},
